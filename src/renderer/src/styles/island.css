@@ -1,0 +1,186 @@
+/* Lyrics island window: transparent page, one floating pill. */
+html.island-page,
+html.island-page body,
+html.island-page #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+
+.island {
+  --i-active: #f1fffb;
+  --i-inactive: #b3d6ce;
+  --i-accent: #17d4ae;
+  --i-bg: #0e1010;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+  inset: 4px 8px 10px;
+  display: grid;
+  grid-template-columns: 46px 1fr 34px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px 0 10px;
+  border-radius: 33px;
+  overflow: hidden;
+  background:
+    radial-gradient(110% 170% at 0% 50%, color-mix(in oklab, var(--i-accent) 16%, transparent), transparent 55%),
+    color-mix(in oklab, var(--i-bg) 45%, #121414);
+  box-shadow:
+    0 5px 10px rgb(0 0 0 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  color: var(--i-active);
+  font-family: var(--font-ui);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  animation: island-in 0.45s var(--ease);
+}
+.island.dragging { cursor: grabbing; }
+@keyframes island-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.94); }
+}
+
+.island-art {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--brand);
+}
+.island-art img { width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+.island.playing .island-art img { animation: art-spin 18s linear infinite; }
+@keyframes art-spin { to { transform: rotate(360deg); } }
+
+.island-main { min-width: 0; height: 100%; display: grid; grid-template-rows: 1fr auto; align-content: center; }
+.island-line { position: relative; min-width: 0; min-height: 0; }
+.island-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  will-change: transform, opacity;
+}
+.island-words { max-width: 100%; text-wrap: balance; }
+.island-text.rtl { font-family: var(--font-arabic); font-size: 19px; font-weight: 700; line-height: 1.42; letter-spacing: 0; word-spacing: 0.1em; }
+.island-text.long { font-size: 15px; }
+.island-text.rtl.long { font-size: 16px; line-height: 1.36; }
+.island-text.dim { color: var(--i-inactive); font-size: 15px; }
+/* Transform and opacity only: these run on the GPU without repainting the text. */
+.island-text.enter { animation: line-enter 0.42s var(--ease) both; }
+.island-text.leave { animation: line-leave 0.42s var(--ease) both; pointer-events: none; }
+@keyframes line-enter { from { opacity: 0; transform: translateY(45%); } }
+@keyframes line-leave { to { opacity: 0; transform: translateY(-45%); } }
+
+.island-text .iw {
+  --p: 0;
+  display: inline-block;
+  padding: 0.12em 0.05em;
+  margin: -0.12em -0.05em;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(
+    to right,
+    var(--i-active) calc(var(--p) * 130% - 30%),
+    color-mix(in oklab, var(--i-inactive) 48%, transparent) calc(var(--p) * 130%)
+  );
+}
+.island-text.rtl .iw {
+  padding-block: 0.2em 0.26em;
+  margin-block: -0.2em -0.26em;
+  background-image: linear-gradient(
+    to left,
+    var(--i-active) calc(var(--p) * 130% - 30%),
+    color-mix(in oklab, var(--i-inactive) 48%, transparent) calc(var(--p) * 130%)
+  );
+}
+
+.island-tr {
+  height: 28px;
+  margin-bottom: 9px;
+  font: 600 13.5px/1.9 var(--font-ui);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: color-mix(in oklab, var(--i-inactive) 80%, var(--i-accent));
+  animation: fade-in 0.3s ease;
+}
+
+.island-dots { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; --bp: 0; }
+.island-dots .d { width: 9px; height: 9px; border-radius: 50%; background: var(--i-active); animation: breathe 2.4s ease-in-out infinite; }
+.island-dots .d1 { opacity: calc(0.25 + min(1, var(--bp) * 3) * 0.75); }
+.island-dots .d2 { opacity: calc(0.25 + clamp(0, var(--bp) * 3 - 1, 1) * 0.75); animation-delay: 0.2s; }
+.island-dots .d3 { opacity: calc(0.25 + clamp(0, var(--bp) * 3 - 2, 1) * 0.75); animation-delay: 0.4s; }
+
+.island-state { display: grid; place-items: center; color: var(--brand2); }
+.island-state svg { width: 20px; height: 20px; }
+.island-state .bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.island-state .bars i {
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--brand1), var(--brand2));
+  transform-origin: bottom;
+  animation: bar 0.9s ease-in-out infinite;
+}
+.island-state .bars i:nth-child(2) { animation-delay: 0.15s; }
+.island-state .bars i:nth-child(3) { animation-delay: 0.3s; }
+.island:not(.playing) .bars i { animation: none; }
+@keyframes bar {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+/* Controls slide over the right end on hover; the lyrics never change size. */
+.island-controls {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px 0 54px;
+  background: linear-gradient(to right, transparent, #131616 42px);
+  opacity: 0;
+  transform: translateX(14px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.28s var(--ease);
+}
+.island:hover .island-controls { opacity: 1; transform: none; pointer-events: auto; }
+.island.dragging .island-controls { opacity: 0; pointer-events: none; }
+.island-controls button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--i-active);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.island-controls button:hover { background: rgb(255 255 255 / 0.12); }
+.island-controls button:active { transform: scale(0.92); }
+.island-controls button svg { width: 16px; height: 16px; }
+.island-controls button.pp { width: 36px; height: 36px; background: var(--brand); color: #071412; }
+.island-controls button.on { color: var(--brand2); }
+.island-controls button.x:hover { background: #e5484d; color: #fff; }
+
+.island-progress { position: absolute; left: 32px; right: 32px; bottom: 0; height: 10px; cursor: pointer; }
+.island-progress::before,
+.island-progress .fill {
+  content: '';
+  position: absolute;
+  inset: auto 0 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.12);
+}
+.island-progress .fill { background: var(--brand); transform-origin: left center; transform: scaleX(0); }
+.island:hover .island-progress::before,
+.island:hover .island-progress .fill { height: 4px; }

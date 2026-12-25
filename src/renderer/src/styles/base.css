@@ -1,0 +1,200 @@
+/* Theme colours are registered so they interpolate: a track change cross-fades in 1.2 s. */
+@property --bg1 { syntax: '<color>'; inherits: true; initial-value: #121817; }
+@property --bg2 { syntax: '<color>'; inherits: true; initial-value: #12382d; }
+@property --bg3 { syntax: '<color>'; inherits: true; initial-value: #0b5a5e; }
+@property --bg4 { syntax: '<color>'; inherits: true; initial-value: #0e1010; }
+@property --text-active { syntax: '<color>'; inherits: true; initial-value: #f1fffb; }
+@property --text-inactive { syntax: '<color>'; inherits: true; initial-value: #b3d6ce; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #17d4ae; }
+
+:root {
+  --font-ui: 'Manrope Variable', 'IBM Plex Sans Arabic', 'Segoe UI Variable', sans-serif;
+  --font-lyrics: 'Manrope Variable', 'IBM Plex Sans Arabic', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Manrope Variable', sans-serif;
+  /* LyricFlow colours, from the logo: charcoal tile, green → cyan ribbon. */
+  --brand1: #22d35e;
+  --brand2: #04dff5;
+  --brand: linear-gradient(100deg, var(--brand1), var(--brand2));
+  --on-brand: #06120f;
+  --glass: rgb(24 26 26 / 0.74);
+  --glass-strong: rgb(25 27 27 / 0.97);
+  --line: color-mix(in oklab, var(--text-inactive) 16%, transparent);
+  --muted: color-mix(in oklab, var(--text-inactive) 72%, transparent);
+  --radius: 18px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --theme-fade: 1.2s;
+  color-scheme: dark;
+  transition:
+    --bg1 var(--theme-fade) ease,
+    --bg2 var(--theme-fade) ease,
+    --bg3 var(--theme-fade) ease,
+    --bg4 var(--theme-fade) ease,
+    --text-active var(--theme-fade) ease,
+    --text-inactive var(--theme-fade) ease,
+    --accent var(--theme-fade) ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--text-active);
+  background: var(--bg4);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand2);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+input[type='text'],
+input[type='password'],
+input[type='search'],
+select {
+  background: color-mix(in oklab, var(--text-inactive) 9%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+input:focus,
+select:focus {
+  border-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  background: color-mix(in oklab, var(--text-inactive) 13%, transparent);
+}
+
+select option {
+  background: #1b1d1d;
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(
+    to right,
+    var(--brand1) 0,
+    var(--brand2) var(--fill, 50%),
+    color-mix(in oklab, var(--text-inactive) 25%, transparent) var(--fill, 50%)
+  );
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--text-active);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 30%, transparent);
+  transition: transform 0.15s;
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--text-inactive) 22%, transparent);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--text-inactive);
+  transition: background 0.2s, color 0.2s, transform 0.2s var(--ease-out);
+}
+.icon-btn:hover {
+  background: color-mix(in oklab, var(--text-inactive) 12%, transparent);
+  color: var(--text-active);
+}
+.icon-btn:active {
+  transform: scale(0.92);
+}
+.icon-btn.on {
+  color: var(--brand2);
+}
+.icon-btn.busy { animation: busy 1s ease-in-out infinite alternate; }
+@keyframes busy { to { opacity: 0.45; } }
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pill-btn {
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--text-inactive) 12%, transparent);
+  font-weight: 650;
+  font-size: 13px;
+  transition: background 0.2s, transform 0.2s var(--ease-out);
+}
+.pill-btn:hover {
+  background: color-mix(in oklab, var(--text-inactive) 20%, transparent);
+}
+.pill-btn.primary {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.pill-btn.primary:hover {
+  background: var(--brand);
+  filter: brightness(1.1);
+}
+.pill-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rtl {
+  font-family: var(--font-arabic);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-fade: 0.01s;
+  }
+}

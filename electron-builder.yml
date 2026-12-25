@@ -1,0 +1,26 @@
+appId: app.lyricflow.desktop
+productName: LyricFlow
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - build/icon.png
+# castLabs ECS (Widevine) build: package the already-downloaded Electron instead of fetching stock Electron.
+electronDist: node_modules/electron/dist
+electronVersion: 45.2.1
+# ffmpeg must live outside app.asar to be executable (see src/main/exporter.ts).
+asarUnpack:
+  - node_modules/ffmpeg-static/**
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: LyricFlow

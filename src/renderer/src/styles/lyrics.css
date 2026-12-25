@@ -1,0 +1,254 @@
+/* ── Flow style ───────────────────────────────────────────────────────── */
+.flow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --font-scale: 1;
+  --line-spacing: 1;
+  --blur-step: 1px;
+  --inactive-scale: 0.92;
+  --size: calc(clamp(28px, 2.9vw + 6px, 58px) * var(--font-scale));
+}
+.flow.intensity-subtle { --inactive-scale: 0.96; }
+.flow.intensity-wild { --inactive-scale: 0.86; }
+
+.flow-list {
+  position: relative;
+  padding: 0 4% 0 3%;
+  font-family: var(--font-lyrics);
+}
+.flow-list.font-plex-arabic { font-family: var(--font-arabic); }
+
+.fl-item {
+  --d: 3;
+  position: relative;
+  padding: calc(var(--size) * 0.32 * var(--line-spacing)) 0;
+  cursor: pointer;
+  will-change: transform;
+  contain: layout style;
+}
+.fl-item.far { visibility: hidden; will-change: auto; }
+
+/* Translation under a lyric line (all styles). */
+.lyric-tr {
+  margin-top: 0.35em;
+  font-family: var(--font-ui);
+  font-size: 0.44em;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  word-spacing: normal;
+  color: color-mix(in oklab, var(--text-inactive) 85%, var(--accent));
+  text-wrap: pretty;
+}
+.lyric-tr:dir(rtl) { font-family: var(--font-arabic); line-height: 1.7; }
+
+.fl-text {
+  font-size: var(--size);
+  line-height: 1.16;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  color: var(--text-inactive);
+  transform-origin: left center;
+  transform: scale(var(--inactive-scale));
+  opacity: max(0.14, calc(0.56 - var(--d) * 0.085));
+  filter: blur(calc(min(var(--d), 3) * var(--blur-step)));
+  transition:
+    transform 0.75s var(--ease-out),
+    opacity 0.6s ease,
+    filter 0.6s ease;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.fl-item.rtl .fl-text {
+  transform-origin: right center;
+  font-family: var(--font-arabic);
+  /* Arabic needs more air: tall letters, marks above and below, and clear gaps between words. */
+  font-weight: 700;
+  line-height: 1.62;
+  letter-spacing: 0;
+  word-spacing: 0.12em;
+  text-wrap: pretty;
+}
+.fl-item.rtl { padding: calc(var(--size) * 0.3 * var(--line-spacing)) 0; }
+.fl-item:hover .fl-text { opacity: max(0.4, calc(0.56 - var(--d) * 0.085)); filter: blur(0); }
+
+.fl-item.active .fl-text {
+  transform: scale(1);
+  opacity: 1;
+  filter: blur(0);
+  color: var(--text-active);
+}
+
+/* Word fill: a soft-edged gradient sweeps through each word with --p (0–1). */
+.fl-text .w {
+  display: inline-block;
+  /* The fill is clipped to the word's box: pad it so descenders and overhangs are never cut. */
+  padding: 0.06em 0.04em 0.1em;
+  margin: -0.06em -0.04em -0.1em;
+  transition: transform 0.35s var(--ease-out);
+}
+.fl-item.rtl .fl-text .w { padding: 0.18em 0.06em 0.26em; margin: -0.18em -0.06em -0.26em; }
+.fl-item.active .w {
+  --p: 0;
+  color: transparent;
+  background-image: linear-gradient(
+    to right,
+    var(--text-active) calc(var(--p) * 125% - 25%),
+    color-mix(in oklab, var(--text-inactive) 42%, transparent) calc(var(--p) * 125%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.fl-item.active.rtl .w {
+  background-image: linear-gradient(
+    to left,
+    var(--text-active) calc(var(--p) * 125% - 25%),
+    color-mix(in oklab, var(--text-inactive) 42%, transparent) calc(var(--p) * 125%)
+  );
+}
+.fl-item.active .w.now { transform: translateY(calc(var(--size) * -0.035)); }
+.flow.intensity-wild .fl-item.active .w.now { transform: translateY(calc(var(--size) * -0.06)) scale(1.04); }
+.flow.reduced .fl-item.active .w.now { transform: none; }
+
+/* Active line glow (a separate layer so the text itself stays crisp). */
+.fl-item::before {
+  content: '';
+  position: absolute;
+  inset: 10% -2%;
+  border-radius: 40px;
+  background: radial-gradient(60% 60% at 30% 50%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.fl-item.rtl::before { background: radial-gradient(60% 60% at 70% 50%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 70%); }
+.fl-item.active::before {
+  opacity: calc(0.45 + var(--beat, 0) * 0.55);
+  transition: opacity 0.12s linear;
+}
+/* Beat reactivity: the active line breathes with the bass (0 when off or unavailable). */
+.fl-item.active .fl-text { scale: calc(1 + var(--beat, 0) * 0.022); }
+.flow.intensity-subtle .fl-item.active::before { opacity: 0.3; }
+
+/* ── instrumental break: breathing dots + countdown ring ─────────────── */
+.fl-break { padding: calc(var(--size) * 0.25) 0; }
+.break-dots {
+  --bp: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--size) * 0.22);
+  height: calc(var(--size) * 1.1);
+  padding: 0 calc(var(--size) * 0.2);
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: left center;
+  transition: opacity 0.5s ease, transform 0.7s var(--ease-out);
+}
+.fl-break.active .break-dots { opacity: 1; transform: scale(1); }
+.break-dots .dot {
+  width: calc(var(--size) * 0.26);
+  height: calc(var(--size) * 0.26);
+  border-radius: 50%;
+  background: var(--text-active);
+  opacity: 0.25;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+.break-dots .d1 { opacity: calc(0.25 + min(1, var(--bp) * 3) * 0.75); }
+.break-dots .d2 { opacity: calc(0.25 + clamp(0, var(--bp) * 3 - 1, 1) * 0.75); animation-delay: 0.2s; }
+.break-dots .d3 { opacity: calc(0.25 + clamp(0, var(--bp) * 3 - 2, 1) * 0.75); animation-delay: 0.4s; }
+@keyframes breathe {
+  0%, 100% { transform: scale(0.82); }
+  50% { transform: scale(1.12); }
+}
+.break-dots .ring { width: calc(var(--size) * 0.7); height: calc(var(--size) * 0.7); transform: rotate(-90deg); margin-left: calc(var(--size) * 0.15); order: 4; }
+.ring-bg { fill: none; stroke: color-mix(in oklab, var(--text-inactive) 25%, transparent); stroke-width: 3; }
+.ring-fg { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.break-dots .count {
+  order: 5;
+  font-size: calc(var(--size) * 0.34);
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-left: calc(var(--size) * -0.12);
+  min-width: 2ch;
+}
+.flow.reduced .break-dots .dot { animation: none; }
+
+/* ── lyrics states (loading / none / instrumental / plain / idle) ────── */
+.lyrics-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 40px;
+  animation: fade-in 0.6s ease;
+}
+.lyrics-state .inner { max-width: 520px; display: grid; gap: 14px; justify-items: center; }
+.lyrics-state h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.lyrics-state p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.lyrics-state .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+
+.shimmer-lines { display: grid; gap: 22px; width: min(560px, 80%); }
+.shimmer-lines span {
+  height: 34px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--text-inactive) 10%, transparent) 0%, color-mix(in oklab, var(--text-inactive) 24%, transparent) 50%, color-mix(in oklab, var(--text-inactive) 10%, transparent) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+.shimmer-lines span:nth-child(2) { width: 82%; animation-delay: 0.1s; }
+.shimmer-lines span:nth-child(3) { width: 64%; animation-delay: 0.2s; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.instrumental-orb {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--text-active), var(--accent) 40%, var(--bg3) 75%);
+  box-shadow: 0 0 80px color-mix(in oklab, var(--accent) 60%, transparent);
+  animation: orb 3.2s ease-in-out infinite;
+}
+@keyframes orb {
+  0%, 100% { transform: scale(0.92); filter: hue-rotate(0deg); }
+  50% { transform: scale(1.06); filter: hue-rotate(25deg); }
+}
+
+.plain-lyrics {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 12% 6% 30%;
+  user-select: text;
+}
+.plain-lyrics .note { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+.plain-lyrics p { margin: 0 0 14px; font-size: calc(26px * var(--font-scale, 1)); font-weight: 750; color: var(--text-inactive); line-height: 1.3; }
+.plain-lyrics p.rtl { font-family: var(--font-arabic); }
+
+.idle-hero { display: grid; gap: 18px; justify-items: center; }
+.idle-hero .big { font-size: clamp(36px, 4.2vw, 64px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+.idle-hero .big em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--text-active), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fps-meter {
+  position: fixed;
+  top: 64px;
+  left: 18px;
+  z-index: 90;
+  font: 700 12px/1 ui-monospace, monospace;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.55);
+}
+
+/* In the Flow list the translation lines up with its lyric line. */
+.fl-item .lyric-tr { text-align: left; }
+.fl-item.rtl .lyric-tr { text-align: right; }
